@@ -196,7 +196,50 @@ def savetxt(name, loss_log):
     np_loss_log = np.array(loss_log)
     np.savetxt(name, np_loss_log)
 
-#rain100H/L / SPA /raindrop
+# MODIFIED FOR REALRAIN-1K DATASET
+# RealRain-1k structure: path/train/input and path/train/target
+def get_files(path):
+    """
+    Modified for RealRain-1k dataset structure:
+    path/train/input/  - rainy images
+    path/train/target/ - clean ground truth images
+    """
+    ret = []
+    path_rainy = os.path.join(path, "train", "input")
+    path_gt = os.path.join(path, "train", "target")
+
+    # Check if paths exist
+    if not os.path.exists(path_rainy):
+        print(f"ERROR: Rainy image path does not exist: {path_rainy}")
+        return ret
+    
+    if not os.path.exists(path_gt):
+        print(f"ERROR: Ground truth path does not exist: {path_gt}")
+        return ret
+
+    # Get list of files
+    files = os.listdir(path_rainy)
+    files.sort()
+    
+    for name in files:
+        # Skip non-image files
+        if not name.lower().endswith(('.png', '.jpg', '.jpeg')):
+            continue
+            
+        file_rainy = os.path.join(path_rainy, name)
+        file_gt = os.path.join(path_gt, name)
+        
+        # Check if corresponding ground truth exists
+        if os.path.exists(file_gt):
+            ret.append([file_rainy, file_gt])
+        else:
+            print(f"WARNING: Ground truth not found for {name}")
+    
+    print(f"Found {len(ret)} training image pairs in {path}")
+    return ret
+
+'''
+# ORIGINAL - rain100H/L / SPA /raindrop
 def get_files(path):
     ret = []
     path_rainy = path + "/small/rain"
@@ -213,7 +256,7 @@ def get_files(path):
             ret.append([file_rainy, file_gt])
     return ret
 '''
-
+'''
 #RID
 def get_files(path):
     ret = []
