@@ -32,18 +32,14 @@ def Pre_train(opt):
     utils.check_path(sample_folder)
 
     # Loss functions
-    if opt.no_gpu == False:
-        gan_loss_func = loss_functions.GANLoss().cuda()
-        criterion_L1 = torch.nn.L1Loss().cuda()
-        #criterion_L2 = torch.nn.MSELoss().cuda()
-        criterion_ssim = pytorch_ssim.SSIM().cuda()
-        criterionSPL = loss_functions.SA_PerceptualLoss().cuda() 
-    else:
-        gan_loss_func = loss_functions.GANLoss()
-        criterion_L1 = torch.nn.L1Loss()
-        #criterion_L2 = torch.nn.MSELoss()
-        criterion_ssim = pytorch_ssim.SSIM()
-        criterionSPL = loss_functions.SA_PerceptualLoss()
+    gan_loss_func = loss_functions.GANLoss(opt)
+    criterion_L1 = torch.nn.L1Loss()
+    criterion_ssim = pytorch_ssim.SSIM()
+    criterionSPL = loss_functions.SA_PerceptualLoss(opt)
+
+    if not opt.no_gpu:
+        criterion_L1 = criterion_L1.cuda()
+        criterion_ssim = criterion_ssim.cuda()
 
     # Initialize GAN
     generator = utils.create_generator(opt)
@@ -61,8 +57,8 @@ def Pre_train(opt):
             discriminator = discriminator.cuda()
 
     # Optimizers
-    optimizer_G = torch.optim.Adam(filter(lambda p: p.requires_grad, generator.parameters()), lr = opt.lr, betas = (opt.b1, opt.b2), weight_decay = opt.weight_decay)
-    optimizer_D = torch.optim.Adam(filter(lambda p: p.requires_grad, discriminator.parameters()), lr = opt.lr, betas = (opt.b1, opt.b2), weight_decay = opt.weight_decay)
+    optimizer_G = torch.optim.Adam(filter(lambda p: p.requires_grad, generator.parameters()), lr = opt.lr_g, betas = (opt.b1, opt.b2), weight_decay = opt.weight_decay)
+    optimizer_D = torch.optim.Adam(filter(lambda p: p.requires_grad, discriminator.parameters()), lr = opt.lr_g, betas = (opt.b1, opt.b2), weight_decay = opt.weight_decay)
     print("pretrained models loaded")
 
     # Learning rate decrease
@@ -70,7 +66,7 @@ def Pre_train(opt):
         target_epoch = opt.epochs - opt.lr_decrease_epoch
         remain_epoch = opt.epochs - epoch
         if epoch >= opt.lr_decrease_epoch:
-            lr = opt.lr * remain_epoch / target_epoch
+            lr = opt.lr_g * remain_epoch / target_epoch
             for param_group in optimizer.param_groups:
                 param_group['lr'] = lr
     # Learning rate decrease D
@@ -78,7 +74,7 @@ def Pre_train(opt):
         target_epoch = opt.epochs - opt.lr_decrease_epoch
         remain_epoch = opt.epochs - epoch
         if epoch >= opt.lr_decrease_epoch:
-            lr = opt.lr * remain_epoch / target_epoch
+            lr = opt.lr_g * remain_epoch / target_epoch
             for param_group in optimizer.param_groups:
                 param_group['lr'] = lr
     

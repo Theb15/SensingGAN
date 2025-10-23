@@ -13,13 +13,13 @@ import network
 def create_generator(opt):
     # Initialize the network
     generator = network.Generator()
-    if opt.load_gname == '':
+    if opt.load_name == '':
         # Init the network
         network.weights_init(generator, init_type = opt.init_type, init_gain = opt.init_gain)
         print('Generator are created!')
     else:
         # Load a pre-trained network
-        pretrained_net = torch.load(opt.load_gname)
+        pretrained_net = torch.load(opt.load_name)
         load_dict_g(generator, pretrained_net)
         print('Generator are loaded!')
     return generator
@@ -27,13 +27,13 @@ def create_generator(opt):
 def create_discriminator(opt):
     # Initialize the network
     discriminator = network.Discriminator()
-    if opt.load_gname == '':
+    if opt.load_name == '':
         # Init the network
         network.weights_init(discriminator, init_type = opt.init_type, init_gain = opt.init_gain)
         print('Discriminator are created!')
     else:
         # Load a pre-trained network
-        pretrained_dnet = torch.load(opt.load_dname)
+        pretrained_dnet = torch.load(opt.load_name)
         load_dict_d(discriminator, pretrained_dnet)
         print('Discriminaotr are loaded!')
     return discriminator

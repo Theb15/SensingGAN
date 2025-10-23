@@ -1,8 +1,8 @@
-python ./train.py \
---baseroot "./rainy_image_dataset/rain100H/train/" \
+python GAN_Training/train.py \
+--baseroot "/kaggle/input/realrain/RealRain-1k/RealRain-1k-H/" \
 --load_name "" \
 --multi_gpu "false"  \
---save_path "./models/models_k3_d4_ssimloss" \
+--save_path "./models" \
 --sample_path "./samples" \
 --save_mode 'epoch' \
 --save_by_epoch 10 \

@@ -4,25 +4,36 @@ from torch.autograd import Variable
 import os
 from torchvision.models.vgg import vgg16
 class GANLoss(nn.Module):
-    def __init__(self, real_label=1.0, fake_label=0.0):
+    def __init__(self, opt, real_label=1.0, fake_label=0.0):
         super(GANLoss, self).__init__()
+        self.opt = opt
         self.real_label = real_label
         self.fake_label = fake_label
-        self.loss = nn.BCELoss().cuda()
+        self.loss = nn.BCELoss()
+        if not self.opt.no_gpu:
+            self.loss = self.loss.cuda()
 
     def convert_tensor(self, prob, is_real):
         if is_real:
-            return Variable(torch.FloatTensor(prob.shape).fill_(self.real_label)).cuda()
+            tensor = torch.FloatTensor(prob.shape).fill_(self.real_label)
         else:
-            return Variable(torch.FloatTensor(prob.shape).fill_(self.fake_label)).cuda()
+            tensor = torch.FloatTensor(prob.shape).fill_(self.fake_label)
+
+        if not self.opt.no_gpu:
+            tensor = tensor.cuda()
+
+        return Variable(tensor)
         
     def __call__(self, prob, is_real):
         return self.loss(prob, self.convert_tensor(prob, is_real))
 
 class SA_PerceptualLoss(nn.Module):
-    def __init__(self):
+    def __init__(self, opt):
         super(SA_PerceptualLoss, self).__init__()
-        self.model = (vgg16(pretrained=True)).cuda()
+        self.opt = opt
+        self.model = vgg16(pretrained=True)
+        if not self.opt.no_gpu:
+            self.model = self.model.cuda()
         self.trainable(self.model, False)
         self.vgg_layers = self.model.features
         self.FeatureSA = Self_Attn(512, 'relu')  #self-attention
@@ -31,7 +42,9 @@ class SA_PerceptualLoss(nn.Module):
             '8': "relu2_2",   #128
             '29': "relu5_3"   #512
         }
-        self.loss = nn.MSELoss().cuda()
+        self.loss = nn.MSELoss()
+        if not self.opt.no_gpu:
+            self.loss = self.loss.cuda()
 
     def trainable(self, net, trainable):
         for param in net.parameters():
